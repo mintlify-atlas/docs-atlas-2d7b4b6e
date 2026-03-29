@@ -1,0 +1,112 @@
+{
+  "projectType": "ai-ml",
+  "projectName": "ODAI",
+  "projectDescription": "A multi-agent AI assistant platform built with FastAPI that orchestrates 35+ specialized agents for real-time text and voice interactions across financial, travel, productivity, and entertainment services.",
+  "theme": "luma",
+  "primaryColor": "#6366F1",
+  "lightColor": "#818CF8",
+  "darkColor": "#4338CA",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "architecture"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/agent-system",
+              "concepts/orchestrator",
+              "concepts/voice-interface",
+              "concepts/websocket-streaming"
+            ]
+          },
+          {
+            "group": "Integrations",
+            "pages": [
+              "integrations/overview",
+              "integrations/productivity",
+              "integrations/financial",
+              "integrations/travel",
+              "integrations/entertainment"
+            ]
+          },
+          {
+            "group": "Setup & Deployment",
+            "pages": [
+              "setup/local-development",
+              "setup/environment-variables",
+              "setup/deployment",
+              "setup/testing"
+            ]
+          },
+          {
+            "group": "Security",
+            "pages": [
+              "security/authentication",
+              "security/encryption",
+              "security/oauth-flows"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Endpoints",
+            "pages": [
+              "api/overview",
+              "api/websocket",
+              "api/rest-endpoints"
+            ]
+          },
+          {
+            "group": "Agent Patterns",
+            "pages": [
+              "api/agent-pattern",
+              "api/tool-responses"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "35+ specialized AI agents for diverse domains (financial, travel, productivity, entertainment)",
+    "Real-time WebSocket streaming with character-by-character response delivery",
+    "Full-duplex voice conversations via Twilio WebRTC integration",
+    "H.A.N.D.O.F.F. multi-agent orchestration framework using GPT-4o",
+    "Google Cloud KMS encryption for all sensitive tokens and credentials",
+    "OAuth 2.0 flows for 15+ services with Firebase-backed authentication",
+    "Google App Engine deployment with auto-scaling (2-20 instances)",
+    "700+ tests with 90%+ code coverage across 67 test files"
+  ],
+  "publicApiSurface": [
+    "WSS /chats/{chat_id}?token={auth_token}",
+    "GET /",
+    "POST /waitlist",
+    "POST /email",
+    "GET /test",
+    "POST /google_access_request",
+    "GET /update_integrations",
+    "fetch_google_email_inbox()",
+    "search_google_mail()",
+    "send_google_email()",
+    "reply_to_google_email()",
+    "get_accounts_at_plaid()",
+    "get_transactions_at_plaid()",
+    "search_google()",
+    "search_businesses_at_yelp()",
+    "get_stock_price_at_finnhub()",
+    "ORCHESTRATOR_AGENT",
+    "VOICE_ORCHESTRATOR_AGENT"
+  ]
+}

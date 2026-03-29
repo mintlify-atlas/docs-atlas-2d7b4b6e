@@ -1,0 +1,226 @@
+---
+title: "REST Endpoints"
+description: "HTTP endpoints for health checks, OAuth, and integrations"
+---
+
+ODAI exposes a set of HTTP endpoints alongside the WebSocket API. These handle health monitoring, email collection, Google OAuth flows, and integration reloading.
+
+## GET /
+
+Returns a static `index.html` file in development. In production, redirects the client to `https://odai.com`.
+
+**Authentication:** None
+
+<CodeGroup>
+
+```bash development
+curl http://localhost:8080/
+```
+
+```bash production
+curl -L https://api.odai.com/
+# 307 → https://odai.com
+```
+
+</CodeGroup>
+
+---
+
+## GET /test
+
+Health check endpoint. Returns the service status, environment name, and the current number of active WebSocket connections.
+
+**Authentication:** None
+
+<ResponseField name="status" type="string" required>
+  Always `"success"` when the service is healthy.
+</ResponseField>
+
+<ResponseField name="service" type="string" required>
+  Service identifier. Always `"ODAI API"`.
+</ResponseField>
+
+<ResponseField name="environment" type="string" required>
+  Current runtime environment. Either `"production"` or `"development"`.
+</ResponseField>
+
+<ResponseField name="connections" type="number" required>
+  Number of currently active WebSocket connections.
+</ResponseField>
+
+<CodeGroup>
+
+```bash curl
+curl https://api.odai.com/test
+```
+
+```python python
+import requests
+resp = requests.get("https://api.odai.com/test")
+print(resp.json())
+```
+
+</CodeGroup>
+
+```json 200
+{
+  "status": "success",
+  "service": "ODAI API",
+  "environment": "production",
+  "connections": 4
+}
+```
+
+---
+
+## POST /waitlist
+
+Adds an email address to the ODAI waitlist.
+
+**Authentication:** None  
+**Content-Type:** `application/x-www-form-urlencoded`
+
+### Request parameters
+
+<ParamField body="email" type="string" required>
+  Email address to add to the waitlist.
+</ParamField>
+
+### Response
+
+<ResponseField name="status" type="string" required>
+  `"success"` on successful insertion, `"error"` if the operation fails.
+</ResponseField>
+
+<ResponseField name="message" type="string">
+  Present only on error. Human-readable error description.
+</ResponseField>
+
+<CodeGroup>
+
+```bash curl
+curl -X POST https://api.odai.com/waitlist \
+  -d "email=user@example.com"
+```
+
+```python python
+import requests
+resp = requests.post(
+    "https://api.odai.com/waitlist",
+    data={"email": "user@example.com"}
+)
+print(resp.json())
+```
+
+</CodeGroup>
+
+```json 200
+{
+  "status": "success"
+}
+```
+
+---
+
+## POST /email
+
+Alias for `POST /waitlist`. Accepts the same parameters and returns the same response schema.
+
+**Authentication:** None  
+**Content-Type:** `application/x-www-form-urlencoded`
+
+### Request parameters
+
+<ParamField body="email" type="string" required>
+  Email address to add to the waitlist.
+</ParamField>
+
+<CodeGroup>
+
+```bash curl
+curl -X POST https://api.odai.com/email \
+  -d "email=user@example.com"
+```
+
+</CodeGroup>
+
+```json 200
+{
+  "status": "success"
+}
+```
+
+---
+
+## POST /google_access_request
+
+Initiates a Google OAuth access flow for a user. The server validates the Firebase ID token from the `Authorization` header, then uses the provided email to begin the access request process.
+
+**Authentication:** Required (Firebase ID token in `Authorization` header)  
+**Content-Type:** `application/x-www-form-urlencoded`
+
+### Request parameters
+
+<ParamField header="authorization" type="string" required>
+  Firebase ID token for the authenticated user. Passed as a plain header value (not a Bearer prefix).
+</ParamField>
+
+<ParamField body="email" type="string" required>
+  The Google account email address for which access is being requested.
+</ParamField>
+
+<CodeGroup>
+
+```bash curl
+curl -X POST https://api.odai.com/google_access_request \
+  -H "authorization: YOUR_FIREBASE_ID_TOKEN" \
+  -d "email=user@gmail.com"
+```
+
+```python python
+import requests
+resp = requests.post(
+    "https://api.odai.com/google_access_request",
+    headers={"authorization": firebase_id_token},
+    data={"email": "user@gmail.com"}
+)
+print(resp.json())
+```
+
+</CodeGroup>
+
+---
+
+## GET /update_integrations
+
+Triggers a reload of all agent integration configurations from `integrations.yaml`. Call this endpoint after modifying integration definitions to apply changes without restarting the server.
+
+**Authentication:** None
+
+<ResponseField name="status" type="string" required>
+  `"success"` when integrations have been reloaded.
+</ResponseField>
+
+<CodeGroup>
+
+```bash curl
+curl https://api.odai.com/update_integrations
+```
+
+```python python
+import requests
+resp = requests.get("https://api.odai.com/update_integrations")
+print(resp.json())
+```
+
+</CodeGroup>
+
+```json 200
+{
+  "status": "success"
+}
+```
+
+<Note>
+  This endpoint has no authentication guard. Restrict access to it in production via your network layer or reverse proxy if you want to prevent unauthorized integration reloads.
+</Note>

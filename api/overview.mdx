@@ -1,0 +1,67 @@
+---
+title: "API Overview"
+description: "Overview of ODAI's WebSocket and REST API"
+---
+
+ODAI exposes two API surfaces: a **WebSocket API** for real-time chat streaming and a **REST API** for authentication, integrations, and health checks.
+
+All API traffic runs over TLS. The base URL depends on your environment:
+
+| Environment | Base URL |
+|-------------|----------|
+| Production | `https://api.odai.com` |
+| Development | `http://localhost:8080` |
+
+## Authentication
+
+**WebSocket connections** authenticate via a Firebase ID token passed as a query parameter:
+
+```
+wss://api.odai.com/chats/{chat_id}?token={firebase_id_token}
+```
+
+**REST endpoints** that require authentication use the `Authorization` header:
+
+```
+Authorization: {firebase_id_token}
+```
+
+<Note>
+  Firebase ID tokens are short-lived (1 hour). Your client should refresh the token before it expires and reconnect the WebSocket with the updated token.
+</Note>
+
+## Endpoint index
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| `WS` | `/chats/{chat_id}` | Required | Real-time chat streaming |
+| `GET` | `/` | None | Serve static file (dev) or redirect to odai.com (prod) |
+| `GET` | `/test` | None | Health check — returns service status and active connection count |
+| `POST` | `/waitlist` | None | Add an email address to the waitlist |
+| `POST` | `/email` | None | Alias for `/waitlist` |
+| `POST` | `/google_access_request` | Required | Initiate Google OAuth access flow |
+| `GET` | `/update_integrations` | None | Reload agent integration configurations |
+| `GET` | `/auth/google/login` | Required | Redirect to Google OAuth consent page |
+| `GET` | `/auth/google/callback` | None | OAuth callback — exchanges code for tokens |
+| `POST` | `/auth/plaid/create_link_token` | Required | Create a Plaid Link token |
+| `POST` | `/auth/plaid/set_access_token` | Required | Exchange Plaid public token for access token |
+| `GET` | `/auth/plaid/accounts` | Required | List connected bank accounts |
+| `DELETE` | `/auth/plaid/accounts/{account_id}` | Required | Disconnect a bank account |
+| `WS` | `/app/voice/stream/{session_id}` | Required | In-app voice session over WebSocket |
+
+## API surfaces
+
+<CardGroup cols={2}>
+  <Card title="WebSocket API" icon="bolt" href="/api/websocket">
+    Real-time bidirectional chat with streaming text, tool call events, and agent handoff events
+  </Card>
+  <Card title="REST endpoints" icon="server" href="/api/rest-endpoints">
+    Health checks, OAuth flows, waitlist management, and integration reloading
+  </Card>
+  <Card title="Agent pattern" icon="robot" href="/api/agent-pattern">
+    How to implement a new agent following ODAI conventions
+  </Card>
+  <Card title="Tool responses" icon="square-code" href="/api/tool-responses">
+    Standardized `ToolResponse` format used by all agents
+  </Card>
+</CardGroup>

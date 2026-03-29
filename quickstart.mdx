@@ -1,80 +1,172 @@
 ---
 title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+description: "Get ODAI running locally in minutes"
 ---
 
-## Get started in three steps
+<Note>
+  ODAI requires **Python 3.11+**. Make sure you have a compatible version installed before proceeding.
+</Note>
 
-Get your documentation site running locally and make your first customization.
+<Steps>
+  <Step title="Clone the repository">
+    ```bash
+    git clone https://github.com/sibblegp/ODAI.git
+    cd ODAI
+    ```
+  </Step>
 
-### Step 1: Set up your local environment
+  <Step title="Create and activate a virtual environment">
+    <Tabs>
+      <Tab title="macOS / Linux">
+        ```bash
+        python -m venv venv
+        source venv/bin/activate
+        ```
+      </Tab>
+      <Tab title="Windows">
+        ```bash
+        python -m venv venv
+        venv\Scripts\activate
+        ```
+      </Tab>
+    </Tabs>
+  </Step>
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+  <Step title="Install dependencies">
+    Install production and testing dependencies:
 
-### Step 2: Deploy your changes
+    ```bash
+    pip install -r requirements.txt
+    pip install -r test_requirements.txt
+    ```
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+    The production `requirements.txt` contains 173 packages including FastAPI, the OpenAI Agents SDK, Firebase Admin, and all third-party service SDKs.
+  </Step>
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+  <Step title="Configure environment variables">
+    Create a `.env` file in the project root. At minimum you need:
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+    ```bash .env
+    # Required: set local development mode
+    LOCAL=true
 
-### Step 3: Go live
+    # Required: your OpenAI API key
+    OPENAI_API_KEY=sk-...
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+    # Required: Firebase service account JSON (as a single-line string)
+    FIREBASE_SERVICE_ACCOUNT_KEY='{"type":"service_account","project_id":"...","private_key_id":"...","private_key":"-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n","client_email":"...","client_id":"...","auth_uri":"https://accounts.google.com/o/oauth2/auth","token_uri":"https://oauth2.googleapis.com/token"}'
+
+    # Optional: add keys for the services you want to enable
+    PLAID_CLIENT_ID=your_plaid_client_id
+    PLAID_SECRET=your_plaid_secret
+    TWILIO_ACCOUNT_SID=your_twilio_sid
+    TWILIO_AUTH_TOKEN=your_twilio_token
+    SERPAPI_API_KEY=your_serpapi_key
+    ```
+
+    <Info>
+      With `LOCAL=true`, ODAI reads all secrets from the `.env` file. In production (Google App Engine), secrets are fetched from Google Secret Manager and `LOCAL` is not set.
+    </Info>
+
+    <Note>
+      To use Google integrations (Gmail, Calendar, Docs) locally, you also need a `credentials.json` file from the Google Cloud Console placed in the project root. In production, Google OAuth credentials are stored in Google Secret Manager under the key `google_oauth_credentials`.
+    </Note>
+
+    <Warning>
+      Never commit your `.env` file. It is already listed in `.gitignore`. Use Google Secret Manager for production credentials.
+    </Warning>
+  </Step>
+
+  <Step title="Start the server">
+    ```bash
+    uvicorn api:APP --reload --host 0.0.0.0 --port 8080
+    ```
+
+    The API is now available at `http://localhost:8080`. Visit `http://localhost:8080/test` to confirm the server is running:
+
+    ```json
+    {
+      "status": "success",
+      "service": "ODAI API",
+      "environment": "development",
+      "connections": 0
+    }
+    ```
+  </Step>
+
+  <Step title="Connect over WebSocket">
+    ODAI's primary interface is a WebSocket endpoint. Obtain a Firebase ID token for your user, then connect:
+
+    ```
+    WSS /chats/{chat_id}?token={auth_token}
+    ```
+
+    Here is a minimal working example in Python:
+
+    ```python
+    import asyncio
+    import json
+    import websockets
+
+    CHAT_ID = "my-chat-session-1"
+    AUTH_TOKEN = "your-firebase-id-token"
+
+    async def chat():
+        uri = f"ws://localhost:8080/chats/{CHAT_ID}?token={AUTH_TOKEN}"
+
+        async with websockets.connect(uri) as ws:
+            # Send a message
+            await ws.send(json.dumps({
+                "message": "What is the weather like in San Francisco?",
+                "thread_id": "thread-abc123"
+            }))
+
+            # Stream the response events
+            async for raw in ws:
+                event = json.loads(raw)
+                event_type = event.get("type")
+
+                if event_type == "raw_response_event":
+                    # Character-by-character text delta
+                    print(event["delta"], end="", flush=True)
+                elif event_type == "tool_call":
+                    print(f"\n[Tool] {event['description']}")
+                elif event_type == "agent_updated":
+                    print(f"\n[Agent] Handed off to {event['new_agent']}")
+                elif event_type == "end_of_stream":
+                    print("\n[Done]")
+                    break
+
+    asyncio.run(chat())
+    ```
+
+    The server streams several event types as the agent processes your request:
+
+    | Event type | Description |
+    |---|---|
+    | `raw_response_event` | Text delta — append `delta` to build the full response |
+    | `tool_call` | The orchestrator is invoking a tool; `description` is a human-readable status |
+    | `agent_updated` | The orchestrator handed off to a specialist agent |
+    | `tool_output` | Result from a tool call (when `display_response` is true) |
+    | `llm_response` | Completed text response from an agent turn |
+    | `suggested_prompts` | Follow-up prompt suggestions |
+    | `end_of_stream` | Signals the response is complete |
+  </Step>
+</Steps>
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Architecture" icon="diagram-project" href="/architecture">
+    Understand the layered system design and component relationships.
+  </Card>
+  <Card title="WebSocket API" icon="plug" href="/api/websocket">
+    Full reference for the WebSocket protocol and event schema.
+  </Card>
+  <Card title="Integrations" icon="grid-2" href="/integrations/overview">
+    Browse the 35+ services ODAI can connect to.
+  </Card>
+  <Card title="Running tests" icon="flask" href="/setup/testing">
+    Run the 700+ test suite with the custom test runner.
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

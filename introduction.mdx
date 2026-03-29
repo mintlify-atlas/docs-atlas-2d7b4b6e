@@ -1,0 +1,61 @@
+---
+title: "Introduction"
+description: "ODAI is a multi-agent AI assistant platform that orchestrates 35+ specialized agents for real-time text and voice interactions."
+---
+
+ODAI is an AI-powered personal assistant platform built with FastAPI. It delivers real-time chat and voice interactions through a comprehensive ecosystem of third-party integrations — from banking and stock data to email, calendar, travel, and entertainment.
+
+At its core, ODAI uses OpenAI's GPT-4o with an agent-based architecture: a central orchestrator receives your request and hands off to specialized agents that know how to interact with each service.
+
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Get ODAI running locally in minutes
+  </Card>
+  <Card title="Architecture" icon="diagram-project" href="/architecture">
+    Understand the layered system design
+  </Card>
+  <Card title="Integrations" icon="plug" href="/integrations/overview">
+    Browse all 35+ service integrations
+  </Card>
+  <Card title="API Reference" icon="code" href="/api/overview">
+    Explore the WebSocket and REST endpoints
+  </Card>
+</CardGroup>
+
+## What ODAI can do
+
+ODAI connects to over 35 services across multiple domains, enabling natural language interactions with your digital life:
+
+<CardGroup cols={2}>
+  <Card title="Productivity" icon="briefcase" href="/integrations/productivity">
+    Gmail, Google Calendar, Google Docs, Slack
+  </Card>
+  <Card title="Financial" icon="chart-line" href="/integrations/financial">
+    Plaid, Finnhub, CoinMarketCap, Exchange Rate
+  </Card>
+  <Card title="Travel" icon="plane" href="/integrations/travel">
+    FlightAware, Amadeus, Amtrak, Caltrain
+  </Card>
+  <Card title="Entertainment" icon="ticket" href="/integrations/entertainment">
+    Ticketmaster, MovieGlu, TripAdvisor, Yelp
+  </Card>
+</CardGroup>
+
+## Key capabilities
+
+- **Multi-agent orchestration** — The H.A.N.D.O.F.F. framework routes requests to the right agent and merges results from multiple agents when needed
+- **Real-time streaming** — WebSocket-based character-by-character response delivery with live tool call visualization
+- **Voice interface** — Full-duplex voice conversations via Twilio WebRTC, seamlessly sharing context with text chats
+- **Enterprise security** — Google Cloud KMS encryption for all credentials, Firebase authentication, OAuth 2.0 for 15+ services
+
+## How it works
+
+```
+User Request → WebSocket → Orchestrator → Specialized Agent(s) → Response → User
+```
+
+The orchestrator uses GPT-4o to understand your request and decide which agents to invoke. Agents run in parallel when safe, and their results are synthesized into a coherent response streamed back to you in real time.
+
+<Note>
+  ODAI requires Python 3.11+ and a set of API keys for the services you want to use. Start with the [quickstart guide](/quickstart) for local setup.
+</Note>

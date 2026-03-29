@@ -1,0 +1,128 @@
+---
+title: "Integrations overview"
+description: "Browse all 35+ service integrations available in ODAI"
+---
+
+ODAI connects to 35+ third-party services through a collection of specialized agents. Each integration exposes a set of typed tool functions that the orchestrator can call on your behalf — you interact with all of them through natural language.
+
+## Integration categories
+
+<CardGroup cols={2}>
+  <Card title="Productivity" icon="briefcase" href="/integrations/productivity">
+    Gmail, Google Calendar, Google Docs, Google Search, Google News, Fetch Website, Google Shopping
+  </Card>
+  <Card title="Financial" icon="chart-line" href="/integrations/financial">
+    Plaid, Finnhub, CoinMarketCap, Exchange Rate
+  </Card>
+  <Card title="Travel & transportation" icon="plane" href="/integrations/travel">
+    FlightAware, Amadeus, Amtrak, Caltrain
+  </Card>
+  <Card title="Entertainment & local services" icon="ticket" href="/integrations/entertainment">
+    Yelp, TripAdvisor, Ticketmaster, MovieGlu, AccuWeather, WeatherAPI, Amazon, EasyPost
+  </Card>
+</CardGroup>
+
+## Total integrations
+
+| Category | Services |
+|---|---|
+| Productivity | Gmail, Google Calendar, Google Docs, Google Search, Google News, Fetch Website, Google Shopping |
+| Financial | Plaid, Finnhub, CoinMarketCap, Exchange Rate |
+| Travel & transportation | FlightAware, Amadeus, Amtrak, Caltrain |
+| Entertainment & local | Yelp, TripAdvisor, Ticketmaster, MovieGlu, AccuWeather, WeatherAPI, Amazon, EasyPost |
+
+**Total: 19 named integrations covering 35+ capabilities.**
+
+## How integrations are configured
+
+Each integration is declared in `integrations.yaml` at the project root. The configuration drives the frontend display, onboarding prompts, and agent capability documentation.
+
+```yaml
+- id: GMail
+  name: GMail
+  description: >
+    Sends, receives, searches, and manages email messages and threads in
+    your account
+  logo: https://firebasestorage.googleapis.com/...
+  prompts:
+    - Search my inbox for emails from Amazon
+    - Send an email to John about our lunch plans
+    - Show me unread messages from last week
+    - Reply to the last thread with Thank you!
+```
+
+Each entry has:
+- **`id`** — unique identifier used internally
+- **`name`** — display name shown in the UI
+- **`description`** — capability summary
+- **`logo`** — URL to the integration logo asset
+- **`prompts`** — example prompts shown to guide users
+
+## Example prompts
+
+The `prompts` field in `integrations.yaml` teaches users what each agent can do. Here is a sample across categories:
+
+```yaml
+# Productivity
+- Search my inbox for emails from Amazon
+- Create a meeting for tomorrow at 9 am called 'Team Sync'
+- Find all documents mentioning 'project roadmap'
+- Find the best price for AirPods Pro
+
+# Financial
+- What's the balance of my checking account?
+- What's the current price of Tesla stock?
+- What's the price of Bitcoin right now?
+- How much is $100 in Euros?
+
+# Travel
+- What is the status of JetBlue flight 567?
+- Find me flights from Boston to London on July 25, 2025 returning on July 28, 2025
+- Check the status of train 95
+
+# Entertainment & local
+- Find the best pizza places near me
+- Find concerts in Boston for the next month
+- What movies are playing tonight near me?
+- What's the weather in Cambridge, MA this weekend?
+```
+
+## Authentication requirements
+
+Integrations use two authentication models:
+
+**OAuth 2.0 (user authorization required)**
+
+These services require the user to connect their account through an OAuth flow before use:
+
+| Integration | OAuth scope |
+|---|---|
+| Gmail | `https://mail.google.com/` |
+| Google Calendar | `https://www.googleapis.com/auth/calendar` |
+| Google Docs / Drive / Sheets | `https://www.googleapis.com/auth/drive`, `docs`, `spreadsheets` |
+| Plaid | Plaid Link OAuth — bank-level access |
+
+**API key only (no user action required)**
+
+All other integrations authenticate with server-side API keys configured in environment variables. Users can start using them immediately without connecting an account:
+
+Finnhub, CoinMarketCap, Exchange Rate, FlightAware, Amadeus, Amtrak, Caltrain, Yelp, TripAdvisor, Ticketmaster, MovieGlu, AccuWeather, WeatherAPI, Amazon (via Canopy API), Google Shopping (via SerpAPI), Google Search (via SerpAPI), Fetch Website, EasyPost.
+
+<Info>
+  See [Environment variables](/setup/environment-variables) for the full list of required API keys and how to configure them.
+</Info>
+
+## Multi-agent combinations
+
+The orchestrator can chain multiple integrations in a single request. The `Combinations!` entry in `integrations.yaml` illustrates this:
+
+```yaml
+- id: Combinations!
+  prompts:
+    - Find my cash flow document and tell me how much I spend in September
+    - Write me an essay on Tolstoy's Anna Karenina and save it to Google Docs
+    - Find me the quarterly financials for Apple and tell me how much they spent on research and development
+    - Email the quarterly financials for Apple to John
+```
+
+When you ask ODAI to "email the quarterly financials for Apple to John", it calls Finnhub to retrieve the data, synthesizes a response, then hands off to Gmail to send the email — all in one turn.
